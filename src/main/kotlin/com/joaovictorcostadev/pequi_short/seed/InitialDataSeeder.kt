@@ -38,7 +38,7 @@ class InitialDataSeeder(
             "USER_GET", "USER_UPDATE", "USER_DELETE", "USER_CREATE",
             "ADMIN_USER_GET", "ADMIN_USER_UPDATE", "ADMIN_USER_DELETE", "ADMIN_USER_CREATE",
             "GROUP_GET", "GROUP_GET_ALL", "GROUP_CREATE", "GROUP_UPDATE", "GROUP_DELETE",
-            "RULE_GET", "RULE_GET_ALL", "RULE_CREATE", "RULE_UPDATE", "RULE_DELETE",
+            "RULE_GET", "RULE_GET_ALL", "RULE_UPDATE", "RULE_DELETE",
         )
 
         val rules = ruleNames.map { findOrCreateRule(it) }
