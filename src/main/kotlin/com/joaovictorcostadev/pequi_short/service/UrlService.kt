@@ -1,8 +1,10 @@
 package com.joaovictorcostadev.pequi_short.service
 
 import com.joaovictorcostadev.pequi_short.component.UniqueCodeGenerator
+import com.joaovictorcostadev.pequi_short.config.CacheConfig.Companion.URL_CACHE
 import com.joaovictorcostadev.pequi_short.dto.geoip.GeoIpDto
 import com.joaovictorcostadev.pequi_short.dto.url.UrlAccessDTO
+import com.joaovictorcostadev.pequi_short.dto.url.UrlCacheDto
 import com.joaovictorcostadev.pequi_short.dto.url.UrlDtoRequest
 import com.joaovictorcostadev.pequi_short.dto.url.UrlDtoResponse
 import com.joaovictorcostadev.pequi_short.entity.Url
@@ -15,6 +17,7 @@ import com.joaovictorcostadev.pequi_short.repository.UrlRepository
 import com.joaovictorcostadev.pequi_short.repository.UserRepository
 import com.joaovictorcostadev.pequi_short.security.UserAuthenticated
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.cache.CacheManager
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -27,13 +30,13 @@ class UrlService(
     val geoIpService: GeoIpService,
     val urlAccessService: UrlAccessService,
     val uniqueCodeGenerator: UniqueCodeGenerator,
+    val cacheManager: CacheManager,
 
     @Value("\${host.name}")
     private val hostName: String
 ) {
 
     fun save(urlDtoRequest: UrlDtoRequest): UrlDtoResponse {
-
         // Login é opcional: se houver usuário autenticado, a URL fica vinculada a ele;
         // caso contrário, é criada como anônima (user = null).
         val user: User? = userAuthenticated.getUsernameLoggedOrNull()
@@ -58,6 +61,8 @@ class UrlService(
             updatedAt = Instant.now(),
             user = user,
         ))
+
+        urlCache()?.put(savedUrl.name, UrlCacheDto.from(savedUrl))
 
         return UrlDtoResponse(
             id = savedUrl.id!!,
@@ -84,6 +89,8 @@ class UrlService(
             }
     }
 
+    private fun urlCache() = cacheManager.getCache(URL_CACHE)
+
     private fun buildRedirectUrl(name: String): String {
         val base = hostName.trimEnd('/')
         return "$base/api/r/$name"
@@ -95,14 +102,26 @@ class UrlService(
      * e por montar o ResponseEntity de redirect.
      */
     fun redirect(name: String, ip: String, userAgent: String?, browser: String, os: String, deviceType: String): String {
-        val url = repository.findByName(name)
-            ?: throw NotFoundException()
+        val cache = urlCache()
 
+        // 1. Procura no cache
+        var url = cache?.get(name, UrlCacheDto::class.java)
+
+        // 2. Não achou no cache: busca no banco e, se existir, adiciona no cache
+        if (url == null) {
+            val urlDb = repository.findByName(name)
+                ?: throw NotFoundException("Url not found!")
+
+            url = UrlCacheDto.from(urlDb)
+            cache?.put(name, url)
+        }
+
+        // 3. O registro de acesso roda sempre (com ou sem cache)
         val geoIp: GeoIpDto = geoIpService.getLocation(ip)
 
         urlAccessService.save(UrlAccessDTO(
-            userId = url.user?.id,
-            urlId = url.id!!,
+            userId = url.userId,
+            urlId = url.id,
             ip = ip,
             state = geoIp.stateName,
             city = geoIp.cityName,
@@ -130,14 +149,14 @@ class UrlService(
         }
 
         repository.delete(url)
+        urlCache()?.evict(url.name)
 
         return UrlDtoResponse(
             name = url.name,
             externalUrl = url.externalUrl,
             id = url.id!!,
             userId = url.user?.id,
-            url = "${hostName}/r/${url.name}"
+            url = buildRedirectUrl(url.name)
         )
     }
-
 }
