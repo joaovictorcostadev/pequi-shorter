@@ -1,8 +1,14 @@
 spring:
   application:
     name: pequi-short
+
   config:
     import: optional:file:.env[.properties]
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
 
   datasource:
     url: jdbc:postgresql://localhost:5432/${APP_DB_DATABASE}
