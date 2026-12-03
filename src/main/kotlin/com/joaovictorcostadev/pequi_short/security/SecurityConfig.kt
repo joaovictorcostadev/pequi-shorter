@@ -59,7 +59,7 @@ class SecurityConfig (
     fun corsConfigurationSource(): CorsConfigurationSource {
         val configuration = CorsConfiguration()
 
-        configuration.allowedOriginPatterns = listOf("http://localhost:4200", "https://pequi-shorten.duckdns.org/")
+        configuration.allowedOriginPatterns = listOf("http://localhost:4200", "https://pequi-shorten.duckdns.org/", "https://pequi-shorter.joaovictorcosta.com.br/")
 
         configuration.allowedMethods = listOf(
             "GET",
