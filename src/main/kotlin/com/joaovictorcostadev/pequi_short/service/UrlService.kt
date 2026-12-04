@@ -7,6 +7,7 @@ import com.joaovictorcostadev.pequi_short.dto.url.UrlAccessDTO
 import com.joaovictorcostadev.pequi_short.dto.url.UrlCacheDto
 import com.joaovictorcostadev.pequi_short.dto.url.UrlDtoRequest
 import com.joaovictorcostadev.pequi_short.dto.url.UrlDtoResponse
+import com.joaovictorcostadev.pequi_short.dto.url.UrlStatsResponseDto
 import com.joaovictorcostadev.pequi_short.entity.Url
 import com.joaovictorcostadev.pequi_short.entity.User
 import com.joaovictorcostadev.pequi_short.enum.GroupEnum
@@ -21,6 +22,7 @@ import org.springframework.cache.CacheManager
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.time.Instant
+import kotlin.math.log
 
 @Service
 class UrlService(
@@ -96,11 +98,7 @@ class UrlService(
         return "$base/api/r/$name"
     }
 
-    /**
-     * Processa o redirecionamento: registra o acesso e retorna a URL externa.
-     * O controller é responsável por extrair os dados do HttpServletRequest
-     * e por montar o ResponseEntity de redirect.
-     */
+
     fun redirect(name: String, ip: String, userAgent: String?, browser: String, os: String, deviceType: String): String {
         val cache = urlCache()
 
@@ -158,5 +156,17 @@ class UrlService(
             userId = url.user?.id,
             url = buildRedirectUrl(url.name)
         )
+    }
+
+    fun urlStats() : List<UrlStatsResponseDto> {
+
+        val loggedUser = userRepository.findByEmail(userAuthenticated.getUsernameLogged())
+            ?: throw NotFoundException("User not found!")
+
+        val urlStats = repository.getStatsByUserId(loggedUser.id!!)
+            ?: throw NotFoundException("Stats not found!")
+
+        return urlStats
+
     }
 }

@@ -4,6 +4,7 @@ import com.joaovictorcostadev.pequi_short.dto.response.ResponseDto
 import com.joaovictorcostadev.pequi_short.dto.url.UrlAccessDTO
 import com.joaovictorcostadev.pequi_short.dto.url.UrlDtoRequest
 import com.joaovictorcostadev.pequi_short.dto.url.UrlDtoResponse
+import com.joaovictorcostadev.pequi_short.dto.url.UrlStatsResponseDto
 import com.joaovictorcostadev.pequi_short.service.UrlAccessService
 import com.joaovictorcostadev.pequi_short.service.UrlService
 import com.joaovictorcostadev.pequi_short.util.getBrowser
@@ -64,6 +65,13 @@ class UrlController(val urlService: UrlService, val urlAccessService: UrlAccessS
     fun getUrlAccess(@PathVariable id: Long): ResponseEntity<ResponseDto<List<UrlAccessDTO>>> {
         val data: List<UrlAccessDTO> = urlAccessService.getAccessByUrlId(id)
             return ResponseEntity.ok(ResponseDto(code = HttpStatus.OK.value(), data = data, message = "Url access retrieved!"))
+    }
+
+    @GetMapping("/api/url/stats")
+    @PreAuthorize("hasAuthority('URL_GET_STATS')")
+    fun getUrlStats(): ResponseEntity<ResponseDto<List<UrlStatsResponseDto>>> {
+        val data: List<UrlStatsResponseDto> = urlService.urlStats()
+        return ResponseEntity.ok(ResponseDto(code = HttpStatus.OK.value(), data = data, message = "Url stats retrieved!"))
     }
 
 }
