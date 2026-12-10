@@ -21,8 +21,13 @@ spring:
         format_sql: true
 
 logging:
-  level:
-    org.flywaydb: DEBUG
+  file:
+    name: ./logs/application.log
+  logback:
+    rollingpolicy:
+      file-name-pattern: ./logs/application-%d{yyyy-MM=dd}.log.gz
+      max-history: 15
+      clean-history-on-start: true
 
 jwt:
   secret: ${DEV_APP_ACCESS_TOKEN_HASH}

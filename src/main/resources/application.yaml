@@ -29,6 +29,14 @@ spring:
         format_sql: true
 
 logging:
+  file:
+    name: ./logs/application.log
+  logback:
+    rollingpolicy:
+      file-name-pattern: ./logs/application-%d{yyyy-MM=dd}.log.gz
+      max-history: 15
+      clean-history-on-start: true
+
   level:
     org.flywaydb: DEBUG
 
