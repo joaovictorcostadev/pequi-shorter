@@ -15,6 +15,10 @@ URL shortener with access analytics, JWT authentication, and RBAC permission sys
 | Argon2 (Spring Security) | — |
 | MaxMind GeoIP2 | 5.1.0 |
 | Springdoc OpenAPI (Swagger) | 2.8.13 |
+| Apache Kafka | 4.x |
+| Spring Kafka | 4.2.0 |
+| Caffeine Cache | 3.2.2 |
+| Bucket4j (Rate Limiting) | 8.10.1 |
 | Docker | Multi-stage build |
 
 ## 📦 Features
@@ -30,6 +34,9 @@ URL shortener with access analytics, JWT authentication, and RBAC permission sys
 - ✅ Access geolocation via MaxMind GeoLite2
 - ✅ Hashed passwords with Argon2
 - ✅ Versioned migrations with Flyway
+- ✅ Event-driven URL access tracking via Apache Kafka
+- ✅ URL cache with Caffeine (in-memory)
+- ✅ Rate limiting with Bucket4j
 
 ## 🚀 How to Run
 
@@ -38,6 +45,7 @@ URL shortener with access analytics, JWT authentication, and RBAC permission sys
 - Java 21+
 - PostgreSQL running on port `5432`
 - Database `pequishortdb` created
+- Apache Kafka running on port `9092`
 
 ### Database Setup
 
@@ -188,6 +196,15 @@ service/             → Business logic (returns DTOs, throws exceptions)
   ├── UrlAccessService
   └── CustomUserDetailsService
 
+event/               → Domain events
+  └── UrlAccessEvent
+
+producer/            → Kafka producers
+  └── UrlAccessProducer
+
+consumer/            → Kafka consumers
+  └── UrlAccessConsumer
+
 entity/              → JPA Entities
   ├── User
   ├── Url
@@ -208,7 +225,7 @@ dto/                 → Data Transfer Objects
 
 exception/           → Business exceptions (caught by GlobalExceptionHandler)
 security/            → JWT filter, SecurityConfig, UserAuthenticated
-config/              → Flyway, GlobalExceptionHandler
+config/              → Flyway, GlobalExceptionHandler, KafkaTopicConfig, CacheConfig
 seed/                → InitialDataSeeder (groups, rules, test users)
 ```
 
