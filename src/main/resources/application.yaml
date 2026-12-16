@@ -22,7 +22,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring.json.trusted.packages: com.joaovictorcostadev.pequi_short.dto.url
+        spring.json.trusted.packages: com.joaovictorcostadev.pequi_short.dto.url,com.joaovictorcostadev.pequi_short.event
 
   datasource:
     url: jdbc:postgresql://localhost:5432/${APP_DB_DATABASE}

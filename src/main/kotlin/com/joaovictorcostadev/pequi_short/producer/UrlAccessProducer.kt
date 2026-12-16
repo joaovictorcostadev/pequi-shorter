@@ -8,7 +8,7 @@ import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.stereotype.Component
 
 @Component
-class UrlAccessProducer(private val kafkaTemplate: KafkaTemplate<String, UrlAccessEvent>) {
+class UrlAccessProducer(private val kafkaTemplate: KafkaTemplate<String, Any>) {
 
     private val log = LoggerFactory.getLogger(javaClass)
 
