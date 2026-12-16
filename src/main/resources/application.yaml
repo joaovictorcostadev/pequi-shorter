@@ -47,7 +47,7 @@ logging:
     name: ./logs/application.log
   logback:
     rollingpolicy:
-      file-name-pattern: ./logs/application-%d{yyyy-MM=dd}.log.gz
+      file-name-pattern: ./logs/application-%d{yyyy-MM-dd}-%i.log.gz
       max-history: 15
       clean-history-on-start: true
 

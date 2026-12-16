@@ -51,7 +51,7 @@ dependencies {
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13")
 
 	// Kafka
-	implementation("org.springframework.kafka:spring-kafka:4.2.0")
+	implementation("org.springframework.boot:spring-boot-starter-kafka")
 
 	// Cache (Spring Boot 4: a auto-configuração do CacheManager fica no spring-boot-cache)
 	implementation("org.springframework.boot:spring-boot-starter-cache")
