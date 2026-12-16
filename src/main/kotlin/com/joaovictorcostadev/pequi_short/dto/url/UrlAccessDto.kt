@@ -1,7 +1,5 @@
 package com.joaovictorcostadev.pequi_short.dto.url
 
-import com.joaovictorcostadev.pequi_short.entity.UrlAccess
-
 import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.NotBlank
 import java.time.Instant
