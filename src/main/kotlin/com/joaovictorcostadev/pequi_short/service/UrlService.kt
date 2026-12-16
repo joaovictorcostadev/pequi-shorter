@@ -11,9 +11,11 @@ import com.joaovictorcostadev.pequi_short.dto.url.UrlStatsResponseDto
 import com.joaovictorcostadev.pequi_short.entity.Url
 import com.joaovictorcostadev.pequi_short.entity.User
 import com.joaovictorcostadev.pequi_short.enum.GroupEnum
+import com.joaovictorcostadev.pequi_short.event.UrlAccessEvent
 import com.joaovictorcostadev.pequi_short.exception.BadRequestException
 import com.joaovictorcostadev.pequi_short.exception.ForbiddenException
 import com.joaovictorcostadev.pequi_short.exception.NotFoundException
+import com.joaovictorcostadev.pequi_short.producer.UrlAccessProducer
 import com.joaovictorcostadev.pequi_short.repository.UrlRepository
 import com.joaovictorcostadev.pequi_short.repository.UserRepository
 import com.joaovictorcostadev.pequi_short.security.UserAuthenticated
@@ -30,7 +32,7 @@ class UrlService(
     val userRepository: UserRepository,
     val userAuthenticated: UserAuthenticated,
     val geoIpService: GeoIpService,
-    val urlAccessService: UrlAccessService,
+    val urlAccessProducer: UrlAccessProducer,
     val uniqueCodeGenerator: UniqueCodeGenerator,
     val cacheManager: CacheManager,
 
@@ -117,7 +119,7 @@ class UrlService(
         // 3. O registro de acesso roda sempre (com ou sem cache)
         val geoIp: GeoIpDto = geoIpService.getLocation(ip)
 
-        urlAccessService.save(UrlAccessDTO(
+        urlAccessProducer.send(UrlAccessEvent(
             userId = url.userId,
             urlId = url.id,
             ip = ip,
@@ -128,7 +130,7 @@ class UrlService(
             browser = browser,
             operatingSystem = os,
             deviceType = deviceType,
-            updatedAt = Instant.now(),
+            occurredAt = Instant.now(),
         ))
 
         return url.externalUrl

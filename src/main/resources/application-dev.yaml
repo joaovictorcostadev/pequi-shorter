@@ -1,6 +1,28 @@
 spring:
+
   application:
     name: pequi-short
+
+  config:
+    import: optional:file:.env[.properties]
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: pequi-short-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.joaovictorcostadev.pequi_short.dto.url,com.joaovictorcostadev.pequi_short.event
 
   datasource:
     url: jdbc:postgresql://localhost:5432/${APP_DB_DATABASE}
@@ -14,7 +36,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto:
+      ddl-auto: none
     show-sql: true
     properties:
       hibernate:
@@ -29,11 +51,14 @@ logging:
       max-history: 15
       clean-history-on-start: true
 
+  level:
+    org.flywaydb: DEBUG
+
 jwt:
-  secret: ${DEV_APP_ACCESS_TOKEN_HASH}
-  expiration: ${DEV_APP_ACCESS_TOKEN_EXPIRATION}
-  refresh_secret: ${DEV_APP_REFRESH_TOKEN_HASH}
-  refresh_expiration: ${DEV_APP_REFRESH_TOKEN_EXPIRATION}
+  secret: ${APP_ACCESS_TOKEN_HASH}
+  expiration: ${APP_ACCESS_TOKEN_EXPIRATION}
+  refresh_secret: ${APP_REFRESH_TOKEN_HASH}
+  refresh_expiration: ${APP_REFRESH_TOKEN_EXPIRATION}
 
 host:
-  name: http://localhost:8080
+  name: https://pequi-shorter.joaovictorcosta.com.br/
